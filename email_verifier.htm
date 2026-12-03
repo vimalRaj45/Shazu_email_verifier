@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email ID Verifier — Upload or Paste</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.online { background: var(--ok); }
+
+    .card {
+      background: rgba(17, 24, 39, 0.93);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: #0f172a;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .dropzone strong { color: var(--primary); }
+    .dropzone p { margin: 4px 0 0; font-size: 0.83rem; color: var(--muted); }
+
+    textarea, input[type="url"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    textarea { min-height: 135px; resize: vertical; }
+    textarea:focus, input[type="url"]:focus { border-color: var(--primary); }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 0.84rem;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #293548; }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #042f2e;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+    }
+    .btn-ok:hover:not(:disabled) { background: #059669; color: #fff; }
+
+    .options-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .options-bar label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .api-input { width: 220px !important; padding: 6px 10px !important; font-size: 0.82rem !important; }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stat-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+    }
+
+    .valid-box {
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .valid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .badge.info { background: var(--info-bg); color: var(--info); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+
+    .hidden { display: none; }
+    .hint { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Email ID Verifier</h1>
+        <p class="subtitle">Upload a file or paste email IDs — get clean, verified valid email IDs.</p>
+      </div>
+      <div class="mode-pill">
+        <span class="dot" id="backendDot"></span>
+        <span id="backendStatusText">Checking local SMTP probe...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Upload Zone -->
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <strong>Click to upload .TXT or .CSV file</strong> (or drag &amp; drop here)
+        <p id="fileStatus">Any text/CSV containing email IDs will be extracted automatically.</p>
+        <input type="file" id="fileInput" accept=".txt,.csv,text/plain,text/csv" class="hidden" onchange="handleFileSelect(event)" />
+      </div>
+
+      <!-- Paste Zone -->
+      <textarea id="emailInput" placeholder="Or paste email IDs here (one per line, comma-separated, or any text containing emails)..."></textarea>
+
+      <div class="actions-row">
+        <button class="btn" id="verifyBtn" onclick="runVerification()">Verify &amp; Get Valid Mail IDs</button>
+        <button class="btn btn-secondary" onclick="clearAll()">Clear</button>
+        <span id="progressText" class="hint"></span>
+      </div>
+
+      <div class="options-bar">
+        <label>
+          <input type="checkbox" id="useSmtpProbe" checked />
+          Use Local Backend for SMTP <code>RCPT TO</code> Probe (if running)
+        </label>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span>Backend URL:</span>
+          <input type="url" id="backendUrlInput" class="api-input" value="http://localhost:5000" onchange="checkBackendHealth()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card hidden" id="resultsCard">
+      <div class="stats-row" id="statsRow"></div>
+
+      <!-- Valid Mail IDs Output -->
+      <div class="valid-box">
+        <div class="valid-header">
+          <strong style="color:var(--ok);">Valid Mail IDs (<span id="validCountLabel">0</span>)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ok" onclick="copyValidEmails()">Copy Valid IDs</button>
+            <button class="btn btn-secondary" onclick="downloadValidTxt()">Download .TXT</button>
+            <button class="btn btn-secondary" onclick="downloadCsv(true)">Download Valid .CSV</button>
+            <button class="btn btn-secondary" onclick="downloadCsv(false)">Download Full Report .CSV</button>
+          </div>
+        </div>
+        <textarea id="validOutput" readonly style="min-height:110px; border-color:rgba(16,185,129,0.25);" placeholder="Valid email IDs will appear here..."></textarea>
+      </div>
+
+      <!-- Detailed Table -->
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Email ID</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DISPOSABLE_DOMAINS = new Set([
+      'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com',
+      'sharklasers.com', 'grr.la', 'guerrillamail.biz', 'guerrillamail.de',
+      'guerrillamail.net', 'guerrillamail.org', 'yopmail.com', 'yopmail.fr',
+      'throwawaymail.com', 'getairmail.com', 'dispostable.com', 'trashmail.com',
+      'mytemp.email', 'temp-mail.org', 'fakeinbox.com', 'emailondeck.com',
+      'generator.email', 'nada.ltd', 'mohmal.com', 'crazymailing.com',
+      'inboxbear.com', 'trashmail.net', 'trashmail.me', 'burnermail.io',
+      'burnerapp.com', 'minutemailbox.com', 'fakemailgenerator.com', 'maildrop.cc'
+    ]);
+
+    const ROLE_PREFIXES = new Set([
+      'admin', 'administrator', 'support', 'help', 'sales', 'billing',
+      'info', 'contact', 'team', 'jobs', 'careers', 'hr', 'marketing',
+      'media', 'press', 'inquiries', 'feedback', 'abuse', 'postmaster',
+      'hostmaster', 'webmaster', 'privacy', 'compliance', 'security',
+      'no-reply', 'noreply', 'mailer-daemon'
+    ]);
+
+    const COMMON_TYPOS = {
+      'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com',
+      'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'yaho.com': 'yahoo.com',
+      'yahooo.com': 'yahoo.com', 'hotmal.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+      'outlok.com': 'outlook.com', 'outllok.com': 'outlook.com'
+    };
+
+    const mxCache = new Map();
+    let backendOnline = false;
+    let allResults = [];
+
+    // Drag & Drop support
+    const dz = document.getElementById('dropzone');
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      if (e.dataTransfer.files.length) readUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(e) {
+      if (e.target.files.length) readUploadedFile(e.target.files[0]);
+    }
+
+    function readUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result || '';
+        const extracted = extractEmails(text);
+        const inputEl = document.getElementById('emailInput');
+        if (extracted.length) {
+          inputEl.value = extracted.join('\n');
+          document.getElementById('fileStatus').textContent = `Loaded ${extracted.length} unique email(s) from "${file.name}".`;
+        } else {
+          inputEl.value = text;
+          document.getElementById('fileStatus').textContent = `Loaded "${file.name}".`;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function extractEmails(text) {
+      const matches = text.match(/[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+      return Array.from(new Set(matches.map(m => m.trim().toLowerCase())));
+    }
+
+    async function checkBackendHealth() {
+      const base = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
+      const dot = document.getElementById('backendDot');
+      const txt = document.getElementById('backendStatusText');
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1800);
+        const res = await fetch(`${base}/api/health`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          backendOnline = true;
+          dot.classList.add('online');
+          txt.textContent = 'Local SMTP Probe Online';
+          return true;
+        }
+      } catch (e) {}
+      backendOnline = false;
+      dot.classList.remove('online');
+      txt.textContent = 'Browser-Only Mode (DNS MX)';
+      return false;
+    }
+
+    function validateSyntax(email) {
+      if (!email || email.length > 254) return false;
+      return /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/.test(email);
+    }
+
+    async function lookupMxBrowser(domain) {
+      if (mxCache.has(domain)) return mxCache.get(domain);
+      const providers = [
+        `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`,
+        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`
+      ];
+      for (const url of providers) {
+        try {
+          const res = await fetch(url, { headers: { Accept: 'application/dns-json' } });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const answers = Array.isArray(data.Answer) ? data.Answer : [];
+          const mxRecords = answers
+            .filter(a => a.type === 15 && a.data)
+            .map(a => {
+              const parts = a.data.trim().split(/\s+/);
+              return { priority: parseInt(parts[0], 10) || 0, exchange: (parts[1] || parts[0] || '').replace(/\.$/, '') };
+            })
+            .filter(r => r.exchange)
+            .sort((a, b) => a.priority - b.priority);
+          const result = { hasMx: mxRecords.length > 0, records: mxRecords.map(r => r.exchange) };
+          mxCache.set(domain, result);
+          return result;
+        } catch (e) {}
+      }
+      return { hasMx: false, records: [] };
+    }
+
+    async function verifyOne(rawEmail) {
+      const email = (rawEmail || '').trim().toLowerCase();
+      if (!validateSyntax(email)) {
+        return { email, status: 'syntax_error', deliverable: false, reason: 'Invalid email syntax.' };
+      }
+
+      const [localPart, domain] = email.split('@');
+      if (COMMON_TYPOS[domain]) {
+        return { email, status: 'typo_warning', deliverable: false, reason: `Possible typo — did you mean ${localPart}@${COMMON_TYPOS[domain]}?` };
+      }
+
+      const useProbe = document.getElementById('useSmtpProbe').checked;
+      if (useProbe && backendOnline) {
+        const base = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${base}/api/verifier/probe`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload.success && payload.result) return payload.result;
+          }
+        } catch (e) {}
+      }
+
+      if (DISPOSABLE_DOMAINS.has(domain)) {
+        return { email, status: 'disposable', deliverable: false, reason: 'Disposable / temporary email domain.' };
+      }
+
+      const mx = await lookupMxBrowser(domain);
+      if (!mx.hasMx) {
+        return { email, status: 'invalid_mx', deliverable: false, reason: `No active MX records for "${domain}".` };
+      }
+
+      if (ROLE_PREFIXES.has(localPart)) {
+        return { email, status: 'role_based', deliverable: true, reason: `MX active (${mx.records[0]}), generic role address.` };
+      }
+
+      return { email, status: 'mx_valid', deliverable: true, reason: `MX active (${mx.records[0]}).` };
+    }
+
+    function getBadge(status) {
+      switch (status) {
+        case 'valid': return { cls: 'ok', label: 'Valid (SMTP 250)' };
+        case 'mx_valid': return { cls: 'ok', label: 'Valid (MX Active)' };
+        case 'mx_only': return { cls: 'info', label: 'MX Active (SMTP Blocked)' };
+        case 'role_based': return { cls: 'warn', label: 'Valid (Role)' };
+        case 'greylisted': return { cls: 'warn', label: 'Greylisted' };
+        case 'mailbox_not_found': return { cls: 'bad', label: 'Not Found (550)' };
+        case 'invalid_mx': return { cls: 'bad', label: 'No MX / Dead' };
+        case 'disposable': return { cls: 'bad', label: 'Disposable' };
+        case 'typo_warning': return { cls: 'warn', label: 'Typo' };
+        default: return { cls: 'bad', label: 'Invalid Syntax' };
+      }
+    }
+
+    async function runVerification() {
+      const raw = document.getElementById('emailInput').value.trim();
+      if (!raw) return;
+
+      // Extract emails if text is messy, otherwise split by lines/commas
+      let emails = extractEmails(raw);
+      if (!emails.length) {
+        emails = Array.from(new Set(raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean)));
+      }
+      if (!emails.length) return;
+
+      const btn = document.getElementById('verifyBtn');
+      const prog = document.getElementById('progressText');
+      const tbody = document.getElementById('resultsTableBody');
+      const card = document.getElementById('resultsCard');
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      tbody.innerHTML = '';
+      card.classList.remove('hidden');
+      allResults = [];
+      await checkBackendHealth();
+
+      const concurrency = backendOnline ? 5 : 10;
+      let done = 0;
+
+      for (let i = 0; i < emails.length; i += concurrency) {
+        const chunk = emails.slice(i, i + concurrency);
+        const chunkRes = await Promise.all(chunk.map(verifyOne));
+        for (const r of chunkRes) {
+          allResults.push(r);
+          const b = getBadge(r.status);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><code>${esc(r.email)}</code></td>
+            <td><span class="badge ${b.cls}">${esc(b.label)}</span></td>
+            <td style="color:var(--muted)">${esc(r.reason)}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+        done += chunk.length;
+        prog.textContent = `Verified ${done} / ${emails.length}...`;
+      }
+
+      const validEmails = allResults.filter(r => r.deliverable).map(r => r.email);
+      const invalidCount = allResults.length - validEmails.length;
+
+      document.getElementById('validCountLabel').textContent = validEmails.length;
+      document.getElementById('validOutput').value = validEmails.join('\n');
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-chip">Total Checked: <strong>${allResults.length}</strong></div>
+        <div class="stat-chip" style="color:var(--ok)">Valid Mail IDs: <strong>${validEmails.length}</strong></div>
+        <div class="stat-chip" style="color:var(--bad)">Invalid / Dead: <strong>${invalidCount}</strong></div>
+      `;
+
+      prog.textContent = `Done! Found ${validEmails.length} valid mail ID(s).`;
+      btn.disabled = false;
+      btn.textContent = 'Verify & Get Valid Mail IDs';
+    }
+
+    function copyValidEmails() {
+      const val = document.getElementById('validOutput').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      document.getElementById('progressText').textContent = 'Copied valid mail IDs to clipboard!';
+    }
+
+    function downloadValidTxt() {
+      const val = document.getElementById('validOutput').value;
+      if (!val) return;
+      triggerDownload(val, 'valid_mail_ids.txt', 'text/plain');
+    }
+
+    function downloadCsv(onlyValid) {
+      const rows = onlyValid ? allResults.filter(r => r.deliverable) : allResults;
+      const csv = ['email,status,deliverable,reason']
+        .concat(rows.map(r => [
+          `"${(r.email || '').replace(/"/g, '""')}"`,
+          `"${r.status}"`,
+          r.deliverable ? 'true' : 'false',
+          `"${(r.reason || '').replace(/"/g, '""')}"`
+        ].join(',')))
+        .join('\n');
+      triggerDownload(csv, onlyValid ? 'valid_mail_ids.csv' : 'email_verification_report.csv', 'text/csv');
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: `${mime};charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll() {
+      document.getElementById('emailInput').value = '';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileStatus').textContent = 'Any text/CSV containing email IDs will be extracted automatically.';
+      document.getElementById('progressText').textContent = '';
+      document.getElementById('resultsCard').classList.add('hidden');
+      allResults = [];
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    checkBackendHealth();
+
+    // Auto-detect origin when served directly by the backend
+    if (window.location.protocol.startsWith('http')) {
+      document.getElementById('backendUrlInput').value = window.location.origin;
+      checkBackendHealth();
+    }
+  </script>
+</body>
+</html>
