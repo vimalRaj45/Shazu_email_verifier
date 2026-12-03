@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: shazu-email-verifier
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/health
